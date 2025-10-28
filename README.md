@@ -1,5 +1,8 @@
 # Building a TODO API with goa (Step by Step)
-
+0. Install goa, mockery
+```bash
+go install github.com/vektra/mockery/v3@v3.5.5
+```
 1. Init the Project
 ```
 go mod init example.com/goa-todo 

@@ -1,0 +1,10 @@
+# .mockery.yml
+template: testify
+packages:
+  example.com/goa-todo/internal/repository:
+    config:
+      dir: internal/mocks
+      pkgname: mocks
+      structname: "{{.InterfaceName}}"   # => struct: TodoRepository, ctor: NewTodoRepository(t)
+    interfaces:
+      TodoRepository: {}
