@@ -2,19 +2,43 @@ version: "3.9"
 
 services:
   mssql:
-    image: mcr.microsoft.com/mssql/server:2019-latest   # 2019 to match 15.x
+    image: mcr.microsoft.com/mssql/server:2019-latest
     container_name: mssql2019_local
     environment:
       ACCEPT_EULA: "Y"
-      MSSQL_SA_PASSWORD: "YourStrong!Passw0rd"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-YourStrong!Passw0rd}"
       MSSQL_COLLATION: "French_CI_AS"
-      # MSSQL_PID controls the edition. Leave commented to use Developer (superset of Standard).
-      # Uncomment ONLY if you need to emulate Standard features/limits:
-      # MSSQL_PID: "Standard"
     ports:
-      - "1435:1433"         # expose as 1435 on host, like your recette connection
+      - "1435:1433"
     volumes:
       - mssql-data:/var/opt/mssql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd -S localhost -U SA -P $$MSSQL_SA_PASSWORD -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  postgres:
+    image: postgres:16
+    container_name: postgres16_local
+    environment:
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-YourStrong!Passw0rd}"
+      POSTGRES_USER: "appuser"
+      POSTGRES_DB: "appdb"
+      # POSTGRES_INITDB_ARGS: "--encoding=UTF8"
+    ports:
+      - "5435:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      # - ./initdb:/docker-entrypoint-initdb.d
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $$POSTGRES_USER" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
 volumes:
   mssql-data:
+  pg-data:
