@@ -5,6 +5,8 @@
 package mocks
 
 import (
+	"context"
+
 	"example.com/goa-todo/internal/domain"
 	mock "github.com/stretchr/testify/mock"
 )
@@ -37,16 +39,16 @@ func (_m *TodoRepository) EXPECT() *TodoRepository_Expecter {
 }
 
 // Delete provides a mock function for the type TodoRepository
-func (_mock *TodoRepository) Delete(id string) error {
-	ret := _mock.Called(id)
+func (_mock *TodoRepository) Delete(ctx context.Context, id int64) error {
+	ret := _mock.Called(ctx, id)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Delete")
 	}
 
 	var r0 error
-	if returnFunc, ok := ret.Get(0).(func(string) error); ok {
-		r0 = returnFunc(id)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int64) error); ok {
+		r0 = returnFunc(ctx, id)
 	} else {
 		r0 = ret.Error(0)
 	}
@@ -59,19 +61,25 @@ type TodoRepository_Delete_Call struct {
 }
 
 // Delete is a helper method to define mock.On call
-//   - id string
-func (_e *TodoRepository_Expecter) Delete(id interface{}) *TodoRepository_Delete_Call {
-	return &TodoRepository_Delete_Call{Call: _e.mock.On("Delete", id)}
+//   - ctx context.Context
+//   - id int64
+func (_e *TodoRepository_Expecter) Delete(ctx interface{}, id interface{}) *TodoRepository_Delete_Call {
+	return &TodoRepository_Delete_Call{Call: _e.mock.On("Delete", ctx, id)}
 }
 
-func (_c *TodoRepository_Delete_Call) Run(run func(id string)) *TodoRepository_Delete_Call {
+func (_c *TodoRepository_Delete_Call) Run(run func(ctx context.Context, id int64)) *TodoRepository_Delete_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 string
+		var arg0 context.Context
 		if args[0] != nil {
-			arg0 = args[0].(string)
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 int64
+		if args[1] != nil {
+			arg1 = args[1].(int64)
 		}
 		run(
 			arg0,
+			arg1,
 		)
 	})
 	return _c
@@ -82,14 +90,14 @@ func (_c *TodoRepository_Delete_Call) Return(err error) *TodoRepository_Delete_C
 	return _c
 }
 
-func (_c *TodoRepository_Delete_Call) RunAndReturn(run func(id string) error) *TodoRepository_Delete_Call {
+func (_c *TodoRepository_Delete_Call) RunAndReturn(run func(ctx context.Context, id int64) error) *TodoRepository_Delete_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
 // FindAll provides a mock function for the type TodoRepository
-func (_mock *TodoRepository) FindAll() ([]*domain.Todo, error) {
-	ret := _mock.Called()
+func (_mock *TodoRepository) FindAll(ctx context.Context) ([]*domain.Todo, error) {
+	ret := _mock.Called(ctx)
 
 	if len(ret) == 0 {
 		panic("no return value specified for FindAll")
@@ -97,18 +105,18 @@ func (_mock *TodoRepository) FindAll() ([]*domain.Todo, error) {
 
 	var r0 []*domain.Todo
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func() ([]*domain.Todo, error)); ok {
-		return returnFunc()
+	if returnFunc, ok := ret.Get(0).(func(context.Context) ([]*domain.Todo, error)); ok {
+		return returnFunc(ctx)
 	}
-	if returnFunc, ok := ret.Get(0).(func() []*domain.Todo); ok {
-		r0 = returnFunc()
+	if returnFunc, ok := ret.Get(0).(func(context.Context) []*domain.Todo); ok {
+		r0 = returnFunc(ctx)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).([]*domain.Todo)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func() error); ok {
-		r1 = returnFunc()
+	if returnFunc, ok := ret.Get(1).(func(context.Context) error); ok {
+		r1 = returnFunc(ctx)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -121,13 +129,20 @@ type TodoRepository_FindAll_Call struct {
 }
 
 // FindAll is a helper method to define mock.On call
-func (_e *TodoRepository_Expecter) FindAll() *TodoRepository_FindAll_Call {
-	return &TodoRepository_FindAll_Call{Call: _e.mock.On("FindAll")}
+//   - ctx context.Context
+func (_e *TodoRepository_Expecter) FindAll(ctx interface{}) *TodoRepository_FindAll_Call {
+	return &TodoRepository_FindAll_Call{Call: _e.mock.On("FindAll", ctx)}
 }
 
-func (_c *TodoRepository_FindAll_Call) Run(run func()) *TodoRepository_FindAll_Call {
+func (_c *TodoRepository_FindAll_Call) Run(run func(ctx context.Context)) *TodoRepository_FindAll_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run()
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		run(
+			arg0,
+		)
 	})
 	return _c
 }
@@ -137,14 +152,14 @@ func (_c *TodoRepository_FindAll_Call) Return(todos []*domain.Todo, err error) *
 	return _c
 }
 
-func (_c *TodoRepository_FindAll_Call) RunAndReturn(run func() ([]*domain.Todo, error)) *TodoRepository_FindAll_Call {
+func (_c *TodoRepository_FindAll_Call) RunAndReturn(run func(ctx context.Context) ([]*domain.Todo, error)) *TodoRepository_FindAll_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
 // FindByID provides a mock function for the type TodoRepository
-func (_mock *TodoRepository) FindByID(id string) (*domain.Todo, error) {
-	ret := _mock.Called(id)
+func (_mock *TodoRepository) FindByID(ctx context.Context, id int64) (*domain.Todo, error) {
+	ret := _mock.Called(ctx, id)
 
 	if len(ret) == 0 {
 		panic("no return value specified for FindByID")
@@ -152,18 +167,18 @@ func (_mock *TodoRepository) FindByID(id string) (*domain.Todo, error) {
 
 	var r0 *domain.Todo
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(string) (*domain.Todo, error)); ok {
-		return returnFunc(id)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int64) (*domain.Todo, error)); ok {
+		return returnFunc(ctx, id)
 	}
-	if returnFunc, ok := ret.Get(0).(func(string) *domain.Todo); ok {
-		r0 = returnFunc(id)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int64) *domain.Todo); ok {
+		r0 = returnFunc(ctx, id)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*domain.Todo)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
-		r1 = returnFunc(id)
+	if returnFunc, ok := ret.Get(1).(func(context.Context, int64) error); ok {
+		r1 = returnFunc(ctx, id)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -176,19 +191,25 @@ type TodoRepository_FindByID_Call struct {
 }
 
 // FindByID is a helper method to define mock.On call
-//   - id string
-func (_e *TodoRepository_Expecter) FindByID(id interface{}) *TodoRepository_FindByID_Call {
-	return &TodoRepository_FindByID_Call{Call: _e.mock.On("FindByID", id)}
+//   - ctx context.Context
+//   - id int64
+func (_e *TodoRepository_Expecter) FindByID(ctx interface{}, id interface{}) *TodoRepository_FindByID_Call {
+	return &TodoRepository_FindByID_Call{Call: _e.mock.On("FindByID", ctx, id)}
 }
 
-func (_c *TodoRepository_FindByID_Call) Run(run func(id string)) *TodoRepository_FindByID_Call {
+func (_c *TodoRepository_FindByID_Call) Run(run func(ctx context.Context, id int64)) *TodoRepository_FindByID_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 string
+		var arg0 context.Context
 		if args[0] != nil {
-			arg0 = args[0].(string)
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 int64
+		if args[1] != nil {
+			arg1 = args[1].(int64)
 		}
 		run(
 			arg0,
+			arg1,
 		)
 	})
 	return _c
@@ -199,22 +220,22 @@ func (_c *TodoRepository_FindByID_Call) Return(todo *domain.Todo, err error) *To
 	return _c
 }
 
-func (_c *TodoRepository_FindByID_Call) RunAndReturn(run func(id string) (*domain.Todo, error)) *TodoRepository_FindByID_Call {
+func (_c *TodoRepository_FindByID_Call) RunAndReturn(run func(ctx context.Context, id int64) (*domain.Todo, error)) *TodoRepository_FindByID_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
 // Save provides a mock function for the type TodoRepository
-func (_mock *TodoRepository) Save(todo *domain.Todo) error {
-	ret := _mock.Called(todo)
+func (_mock *TodoRepository) Save(ctx context.Context, todo *domain.Todo) error {
+	ret := _mock.Called(ctx, todo)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Save")
 	}
 
 	var r0 error
-	if returnFunc, ok := ret.Get(0).(func(*domain.Todo) error); ok {
-		r0 = returnFunc(todo)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, *domain.Todo) error); ok {
+		r0 = returnFunc(ctx, todo)
 	} else {
 		r0 = ret.Error(0)
 	}
@@ -227,19 +248,25 @@ type TodoRepository_Save_Call struct {
 }
 
 // Save is a helper method to define mock.On call
-//   - api *domain.Todo
-func (_e *TodoRepository_Expecter) Save(todo interface{}) *TodoRepository_Save_Call {
-	return &TodoRepository_Save_Call{Call: _e.mock.On("Save", todo)}
+//   - ctx context.Context
+//   - todo *domain.Todo
+func (_e *TodoRepository_Expecter) Save(ctx interface{}, todo interface{}) *TodoRepository_Save_Call {
+	return &TodoRepository_Save_Call{Call: _e.mock.On("Save", ctx, todo)}
 }
 
-func (_c *TodoRepository_Save_Call) Run(run func(todo *domain.Todo)) *TodoRepository_Save_Call {
+func (_c *TodoRepository_Save_Call) Run(run func(ctx context.Context, todo *domain.Todo)) *TodoRepository_Save_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 *domain.Todo
+		var arg0 context.Context
 		if args[0] != nil {
-			arg0 = args[0].(*domain.Todo)
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 *domain.Todo
+		if args[1] != nil {
+			arg1 = args[1].(*domain.Todo)
 		}
 		run(
 			arg0,
+			arg1,
 		)
 	})
 	return _c
@@ -250,7 +277,7 @@ func (_c *TodoRepository_Save_Call) Return(err error) *TodoRepository_Save_Call 
 	return _c
 }
 
-func (_c *TodoRepository_Save_Call) RunAndReturn(run func(todo *domain.Todo) error) *TodoRepository_Save_Call {
+func (_c *TodoRepository_Save_Call) RunAndReturn(run func(ctx context.Context, todo *domain.Todo) error) *TodoRepository_Save_Call {
 	_c.Call.Return(run)
 	return _c
 }

@@ -60,7 +60,7 @@ gen-sqlc:
 	sqlc generate
 
 test:
-	go test ./...
+	go test --cover ./internal/...
 
 build:
 	go build -o bin/api ./cmd/api

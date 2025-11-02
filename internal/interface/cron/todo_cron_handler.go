@@ -1,4 +1,3 @@
-// internal/interface/cron/todo_cron_handler.go
 package cron
 
 import (
@@ -22,7 +21,6 @@ func NewTodoCron(uc *usecase.TodoUsecase, logger *slog.Logger) *TodoCron {
 }
 
 func (j *TodoCron) Run() {
-	// extra safety in case struct was constructed differently
 	lg := j.logger
 	if lg == nil {
 		lg = slog.Default()

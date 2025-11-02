@@ -1,10 +1,10 @@
-# .mockery.yml
 template: testify
 packages:
   example.com/goa-todo/internal/repository:
     config:
       dir: internal/mocks
       pkgname: mocks
-      structname: "{{.InterfaceName}}"   # => struct: TodoRepository, ctor: NewTodoRepository(t)
+      filename: "mock_{{.InterfaceName}}.go"   # <- non-test file
+      structname: "{{.InterfaceName}}"         # yields NewTodoRepository(t) as in your template
     interfaces:
       TodoRepository: {}
