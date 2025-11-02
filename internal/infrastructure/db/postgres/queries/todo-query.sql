@@ -3,7 +3,8 @@ SELECT * FROM todos
 WHERE id = $1 LIMIT 1;
 
 -- name: ListTodos :many
-SELECT * FROM todos;
+SELECT * FROM todos
+    ORDER BY id ASC;
 
 
 -- name: CreateTodo :one

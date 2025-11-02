@@ -73,14 +73,18 @@ var _ = Service("todos", func() {
 	})
 
 	Method("rename", func() {
+		Description("Rename an existing todo by ID")
+
 		Payload(func() {
-			Field(1, "id", Int64)
-			Field(2, "title", String)
+			Attribute("id", Int64, "Todo ID")
+			Attribute("title", String, "New title", func() {
+				MinLength(1)
+			})
 			Required("id", "title")
 		})
+
 		HTTP(func() {
 			PATCH("/todos/{id}")
-			Body("title")
 			Response(StatusNoContent)
 		})
 	})
