@@ -227,7 +227,7 @@ type TodoRepository_Save_Call struct {
 }
 
 // Save is a helper method to define mock.On call
-//   - todo *domain.Todo
+//   - api *domain.Todo
 func (_e *TodoRepository_Expecter) Save(todo interface{}) *TodoRepository_Save_Call {
 	return &TodoRepository_Save_Call{Call: _e.mock.On("Save", todo)}
 }

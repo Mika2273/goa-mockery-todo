@@ -51,7 +51,7 @@ MK
 17. Write goa design file
 18. Generate goa code
 ```bash
-goa gen example.com/goa-todo/design
+goa gen example.com/goa-api/design
 ```
 19. The generated code is located under gen/, where goa creates a handler interface in gen/<service>/server/ —
     Implement the handler(interface)

@@ -1,5 +1,5 @@
 # -----------------------------------------
-# Makefile for goa-todo project (multi-DB)
+# Makefile for goa-api project (multi-DB)
 # -----------------------------------------
 
 export GOTOOLCHAIN := local
@@ -55,7 +55,7 @@ test:
 	go test ./...
 
 run:
-	set -a; . ./.env; set +a; go run ./cmd/todo
+	set -a; . ./.env; set +a; go run ./cmd/api
 
 mock:
 	mockery --config .mockery.yml

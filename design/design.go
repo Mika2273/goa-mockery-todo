@@ -4,9 +4,9 @@ import (
 	. "goa.design/goa/v3/dsl"
 )
 
-var _ = API("todo", func() {
+var _ = API("api", func() {
 	Title("Todo API")
-	Server("todo", func() {
+	Server("api", func() {
 		Host("localhost", func() {
 			URI("http://localhost:8080")
 		})
@@ -21,7 +21,7 @@ var TodoPayload = Type("TodoPayload", func() {
 	Required("title")
 })
 
-var Todo = ResultType("application/vnd.todo+json", func() {
+var Todo = ResultType("application/vnd.api+json", func() {
 	TypeName("Todo")
 	Attributes(func() {
 		Attribute("id", Int64)
@@ -73,7 +73,7 @@ var _ = Service("todos", func() {
 	})
 
 	Method("rename", func() {
-		Description("Rename an existing todo by ID")
+		Description("Rename an existing api by ID")
 
 		Payload(func() {
 			Attribute("id", Int64, "Todo ID")

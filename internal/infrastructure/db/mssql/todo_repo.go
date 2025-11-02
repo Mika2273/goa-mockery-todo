@@ -38,7 +38,7 @@ func (r *TodoRepo) Save(t *domain.Todo) error {
 
 	js, err := json.Marshal(t)
 	if err != nil {
-		return fmt.Errorf("marshal todo: %w", err)
+		return fmt.Errorf("marshal api: %w", err)
 	}
 
 	q := fmt.Sprintf(`
@@ -78,7 +78,7 @@ func (r *TodoRepo) FindByID(id string) (*domain.Todo, error) {
 
 	var out domain.Todo
 	if err := json.Unmarshal([]byte(doc), &out); err != nil {
-		return nil, fmt.Errorf("unmarshal todo: %w", err)
+		return nil, fmt.Errorf("unmarshal api: %w", err)
 	}
 	return &out, nil
 }
@@ -103,7 +103,7 @@ func (r *TodoRepo) FindAll() ([]*domain.Todo, error) {
 		}
 		var t domain.Todo
 		if err := json.Unmarshal([]byte(doc), &t); err != nil {
-			return nil, fmt.Errorf("unmarshal todo: %w", err)
+			return nil, fmt.Errorf("unmarshal api: %w", err)
 		}
 		list = append(list, &t)
 	}
