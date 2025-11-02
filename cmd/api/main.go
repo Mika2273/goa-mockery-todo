@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	todohttp "example.com/goa-todo/gen/http/todos/server"
 	todogen "example.com/goa-todo/gen/todos"
@@ -47,8 +48,31 @@ func main() {
 	todohttp.Mount(mux, server)
 
 	addr := "localhost:8282"
-	log.Printf("listening on http://%s", addr)
-	if err := http.ListenAndServe(addr, mux); err != nil {
-		log.Fatal(err)
+	srv := &http.Server{
+		Addr:    addr,
+		Handler: mux,
 	}
+	log.Printf("listening on http://%s", addr)
+	// start server in a goroutine so we can listen for signals
+	go func() {
+		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			log.Fatal(err)
+		}
+	}()
+
+	// wait for Ctrl+C / SIGTERM (your ctx is already wired to those signals)
+	<-ctx.Done()
+	log.Println("shutting down...")
+
+	// give in-flight requests up to 5s to finish
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	if err := srv.Shutdown(shutdownCtx); err != nil {
+		// fallback: force close if needed
+		_ = srv.Close()
+		log.Printf("forced close due to: %v", err)
+	}
+
+	log.Println("server stopped cleanly")
 }

@@ -1,3 +1,4 @@
+// internal/interface/cron/todo_cron_handler.go
 package cron
 
 import (
@@ -14,18 +15,26 @@ type TodoCron struct {
 }
 
 func NewTodoCron(uc *usecase.TodoUsecase, logger *slog.Logger) *TodoCron {
+	if logger == nil {
+		logger = slog.Default()
+	}
 	return &TodoCron{uc: uc, logger: logger}
 }
 
-// Run is called by the scheduler.
 func (j *TodoCron) Run() {
+	// extra safety in case struct was constructed differently
+	lg := j.logger
+	if lg == nil {
+		lg = slog.Default()
+	}
+
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
-	title := "auto: " + time.Now().Format(time.RFC3339)
+	title := "auto: " + time.Now().Format("2006-01-02 15:04:05")
 	if _, err := j.uc.Create(ctx, title); err != nil {
-		j.logger.Error("cron create api failed", "err", err)
+		lg.Error("failed to create todo from cron", "err", err)
 		return
 	}
-	j.logger.Info("cron created api", "title", title)
+	lg.Info("created todo from cron", "title", title)
 }

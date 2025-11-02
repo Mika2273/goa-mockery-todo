@@ -1,9 +1,17 @@
 # -----------------------------------------
 # Makefile for goa-api project (multi-DB)
 # -----------------------------------------
-
+SHELL := /usr/bin/env bash
 export GOTOOLCHAIN := local
 export PATH := /usr/local/go/bin:$(PATH)
+
+# Which .env file to load (default: .env). You can override with: make run ENV_FILE=.env.dev
+ENV_FILE ?= .env
+
+# Helper to export everything from $(ENV_FILE)
+define LOAD_ENV
+	set -o allexport; source $(ENV_FILE); set +o allexport;
+endef
 
 # =========================================
 # Choose database: mssql or postgres (default)
@@ -43,7 +51,7 @@ endif
 # =========================================
 # Targets
 # =========================================
-.PHONY: gen-goa gen-sqlc test run mock migrate-up migrate-down migrate-new print-db
+.PHONY: gen-goa gen-sqlc test build run cron dev mock migrate-up migrate-down migrate-new print-db
 
 gen-goa:
 	goa gen example.com/goa-todo/design
@@ -54,8 +62,24 @@ gen-sqlc:
 test:
 	go test ./...
 
-run:
-	set -a; . ./.env; set +a; go run ./cmd/api
+build:
+	go build -o bin/api ./cmd/api
+	go build -o bin/worker ./cmd/worker
+
+run: build
+	@$(LOAD_ENV) exec go run ./cmd/api
+
+cron: build
+	@$(LOAD_ENV) \
+	if [ -n "$(SCHEDULE)" ]; then export CRON_SCHEDULE="$(SCHEDULE)"; fi; \
+	exec go run ./cmd/worker
+
+#Run API and Cron together (local dev)
+dev: build
+	@$(LOAD_ENV) bash -lc 'set -m; \
+	  (exec go run ./cmd/api) & \
+	  (exec go run ./cmd/worker) & \
+	  wait'
 
 mock:
 	mockery --config .mockery.yml
