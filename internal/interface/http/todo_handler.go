@@ -3,7 +3,6 @@ package http
 import (
 	"context"
 	"errors"
-
 	todogen "example.com/goa-todo/gen/todos"
 	"example.com/goa-todo/internal/usecase"
 )
@@ -15,7 +14,7 @@ type TodoHandler struct {
 func NewTodoService(uc *usecase.TodoUsecase) *TodoHandler { return &TodoHandler{uc: uc} }
 
 func (h *TodoHandler) List(ctx context.Context) (res todogen.TodoCollection, err error) {
-	items, err := h.uc.List()
+	items, err := h.uc.List(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -27,7 +26,7 @@ func (h *TodoHandler) List(ctx context.Context) (res todogen.TodoCollection, err
 }
 
 func (h *TodoHandler) Get(ctx context.Context, p *todogen.GetPayload) (res *todogen.Todo, err error) {
-	t, err := h.uc.Get(p.ID)
+	t, err := h.uc.Get(ctx, p.ID)
 	if err != nil {
 		return nil, todogen.MakeNotFound(errors.New("not found"))
 	}
@@ -35,7 +34,7 @@ func (h *TodoHandler) Get(ctx context.Context, p *todogen.GetPayload) (res *todo
 }
 
 func (h *TodoHandler) Create(ctx context.Context, p *todogen.TodoPayload) (res *todogen.CreateResult, err error) {
-	id, err := h.uc.Create(p.Title)
+	id, err := h.uc.Create(ctx, p.Title)
 	if err != nil {
 		return nil, err
 	}
@@ -43,13 +42,13 @@ func (h *TodoHandler) Create(ctx context.Context, p *todogen.TodoPayload) (res *
 }
 
 func (h *TodoHandler) Rename(ctx context.Context, p *todogen.RenamePayload) (err error) {
-	return h.uc.Rename(p.ID, p.Title)
+	return h.uc.Rename(ctx, p.ID, p.Title)
 }
 
 func (h *TodoHandler) Complete(ctx context.Context, p *todogen.CompletePayload) (err error) {
-	return h.uc.Complete(p.ID)
+	return h.uc.Complete(ctx, p.ID)
 }
 
 func (h *TodoHandler) Delete(ctx context.Context, p *todogen.DeletePayload) (err error) {
-	return h.uc.Delete(p.ID)
+	return h.uc.Delete(ctx, p.ID)
 }

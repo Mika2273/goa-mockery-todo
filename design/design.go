@@ -24,7 +24,7 @@ var TodoPayload = Type("TodoPayload", func() {
 var Todo = ResultType("application/vnd.todo+json", func() {
 	TypeName("Todo")
 	Attributes(func() {
-		Attribute("id", String)
+		Attribute("id", Int64)
 		Attribute("title", String)
 		Attribute("done", Boolean)
 		Required("id", "title", "done")
@@ -48,7 +48,7 @@ var _ = Service("todos", func() {
 
 	Method("get", func() {
 		Payload(func() {
-			Field(1, "id", String)
+			Field(1, "id", Int64)
 			Required("id")
 		})
 		Result(Todo)
@@ -63,7 +63,7 @@ var _ = Service("todos", func() {
 	Method("create", func() {
 		Payload(TodoPayload)
 		Result(func() {
-			Attribute("id", String)
+			Attribute("id", Int64)
 			Required("id")
 		})
 		HTTP(func() {
@@ -74,7 +74,7 @@ var _ = Service("todos", func() {
 
 	Method("rename", func() {
 		Payload(func() {
-			Field(1, "id", String)
+			Field(1, "id", Int64)
 			Field(2, "title", String)
 			Required("id", "title")
 		})
@@ -87,7 +87,7 @@ var _ = Service("todos", func() {
 
 	Method("complete", func() {
 		Payload(func() {
-			Field(1, "id", String)
+			Field(1, "id", Int64)
 			Required("id")
 		})
 		HTTP(func() {
@@ -98,7 +98,7 @@ var _ = Service("todos", func() {
 
 	Method("delete", func() {
 		Payload(func() {
-			Field(1, "id", String)
+			Field(1, "id", Int64)
 			Required("id")
 		})
 		HTTP(func() {

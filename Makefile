@@ -32,7 +32,7 @@ ifeq ($(DB),postgres)
   DB_NAME := appdb
   DB_SSLMODE ?= disable
   DB_URL  := postgres://$(DB_USER):$(DB_PASS)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)?sslmode=$(DB_SSLMODE)
-  MIGRATIONS_DIR := internal/infrastructure/migrations/postgres
+  MIGRATIONS_DIR := internal/infrastructure/db/postgres/migrations
 endif
 
 # Guard: error if DB is not recognized
@@ -43,16 +43,19 @@ endif
 # =========================================
 # Targets
 # =========================================
-.PHONY: gen test run mock migrate-up migrate-down migrate-new print-db
+.PHONY: gen-goa gen-sqlc test run mock migrate-up migrate-down migrate-new print-db
 
-gen:
+gen-goa:
 	goa gen example.com/goa-todo/design
+
+gen-sqlc:
+	sqlc generate
 
 test:
 	go test ./...
 
 run:
-	go run ./cmd/todo
+	set -a; . ./.env; set +a; go run ./cmd/todo
 
 mock:
 	mockery --config .mockery.yml
@@ -69,9 +72,13 @@ migrate-down:
 	migrate -database "$(DB_URL)" -source "file://$(MIGRATIONS_DIR)" down 1
 
 migrate-new:
-	@if [ -z "$(name)" ]; then echo "Usage: make migrate-new name=create_users [db=mssql|postgres]"; exit 1; fi
-	@mkdir -p $(MIGRATIONS_DIR)
-	@ts=$$(date +%Y%m%d%H%M%S); \
-	touch $(MIGRATIONS_DIR)/$${ts}_$(name).up.sql; \
-	touch $(MIGRATIONS_DIR)/$${ts}_$(name).down.sql; \
-	echo "created: $(MIGRATIONS_DIR)/$${ts}_$(name).up.sql (and .down.sql)"
+	@if [ -z "$(word 2,$(MAKECMDGOALS))" ]; then \
+		echo "Usage: make migrate-new <name>"; \
+		exit 1; \
+	fi; \
+	name=$(word 2,$(MAKECMDGOALS)); \
+	mkdir -p $(MIGRATIONS_DIR); \
+	num=$$(printf "%05d" $$(( $$(ls $(MIGRATIONS_DIR) | grep -E '^[0-9]{5}_.+' | sort | tail -n 1 | cut -d_ -f1 | sed 's/^0*//') + 1 )) 2>/dev/null || echo 00001); \
+	touch $(MIGRATIONS_DIR)/$${num}_$${name}.up.sql; \
+	touch $(MIGRATIONS_DIR)/$${num}_$${name}.down.sql; \
+	echo "created: $(MIGRATIONS_DIR)/$${num}_$${name}.up.sql (and .down.sql)"

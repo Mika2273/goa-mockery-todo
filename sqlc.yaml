@@ -1,0 +1,10 @@
+version: "2"
+sql:
+  - engine: "postgresql"
+    schema: "internal/infrastructure/db/postgres/migrations"
+    queries: "internal/infrastructure/db/postgres/queries/todo-query.sql"
+    gen:
+      go:
+        out: "internal/infrastructure/db/postgres/gen"
+        package: "postgres"
+        sql_package: "pgx/v5"

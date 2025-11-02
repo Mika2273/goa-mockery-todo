@@ -5,13 +5,13 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"example.com/goa-todo/internal/repository"
 	"fmt"
 	"time"
 
 	_ "github.com/denisenkom/go-mssqldb"
 
 	"example.com/goa-todo/internal/domain"
-	"example.com/goa-todo/internal/repository"
 )
 
 var _ repository.TodoRepository = (*TodoRepo)(nil)
@@ -29,27 +29,6 @@ func NewTodoRepo(db *sql.DB, tableName string) *TodoRepo {
 		tableName = "todos"
 	}
 	return &TodoRepo{db: db, tableName: tableName}
-}
-
-// EnsureSchema creates the table if it doesn't exist. Call once at startup.
-func (r *TodoRepo) EnsureSchema(ctx context.Context) error {
-	ddl := fmt.Sprintf(`
-IF NOT EXISTS (SELECT 1 FROM sys.tables WHERE name = N'%s')
-BEGIN
-  CREATE TABLE [%s] (
-    [id] NVARCHAR(128) NOT NULL PRIMARY KEY,
-    [doc] NVARCHAR(MAX) NOT NULL,           -- JSON blob of domain.Todo
-    [created_at] DATETIME2 NOT NULL CONSTRAINT DF_%s_created DEFAULT SYSUTCDATETIME(),
-    [updated_at] DATETIME2 NOT NULL CONSTRAINT DF_%s_updated DEFAULT SYSUTCDATETIME()
-  );
-  -- Optional: validate JSON on insert/update (SQL Server supports JSON functions)
-  -- You can add a CHECK constraint if you like:
-  -- ALTER TABLE [%s]  WITH CHECK ADD CONSTRAINT CK_%s_doc_json CHECK (ISJSON([doc]) = 1);
-END
-`, r.tableName, r.tableName, r.tableName, r.tableName, r.tableName, r.tableName)
-
-	_, err := r.db.ExecContext(ctx, ddl)
-	return err
 }
 
 func (r *TodoRepo) Save(t *domain.Todo) error {

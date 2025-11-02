@@ -3,6 +3,7 @@ package http_test
 import (
 	"bytes"
 	"encoding/json"
+	"example.com/goa-todo/internal/infrastructure/db/memory"
 	iface "example.com/goa-todo/internal/interface/http"
 	"net/http"
 	"net/http/httptest"
@@ -11,7 +12,6 @@ import (
 	todohttp "example.com/goa-todo/gen/http/todos/server"
 	todogen "example.com/goa-todo/gen/todos"
 
-	"example.com/goa-todo/internal/infrastructure/memory"
 	"example.com/goa-todo/internal/usecase"
 	goahttp "goa.design/goa/v3/http"
 )

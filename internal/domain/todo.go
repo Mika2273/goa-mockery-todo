@@ -2,7 +2,6 @@ package domain
 
 import (
 	"errors"
-	"github.com/google/uuid"
 )
 
 var (
@@ -10,7 +9,7 @@ var (
 )
 
 type Todo struct {
-	ID    string
+	ID    int64
 	Title string
 	Done  bool
 }
@@ -20,7 +19,6 @@ func NewTodo(title string) (*Todo, error) {
 		return nil, ErrInvalidTitle
 	}
 	return &Todo{
-		ID:    uuid.NewString(),
 		Title: title,
 		Done:  false,
 	}, nil

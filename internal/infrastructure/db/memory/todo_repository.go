@@ -2,10 +2,10 @@ package memory
 
 import (
 	"errors"
+	"example.com/goa-todo/internal/repository"
 	"sync"
 
 	"example.com/goa-todo/internal/domain"
-	"example.com/goa-todo/internal/repository"
 )
 
 var _ repository.TodoRepository = (*InMemoryTodoRepo)(nil)
