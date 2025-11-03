@@ -33,7 +33,7 @@ endif
 
 ifeq ($(DB),postgres)
   DB_USER := appuser
-  # If your password contains "!", also encode it as %21 (or set via env var)
+  # "!" must be URL-encoded as %21 for URLs
   DB_PASS := YourStrong%21Passw0rd
   DB_HOST := 127.0.0.1
   DB_PORT := 5435

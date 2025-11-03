@@ -1,85 +1,111 @@
-# Building a TODO API with goa (Step by Step)
-0. Install goa, mockery
+# 📝 Building a TODO API with Goa, SQLC, and Mockery (Step-by-Step Guide)
+
+This guide walks you through creating a cleanly-architected TODO API using **[Goa](https://goa.design/)** (for design-driven development), **[SQLC](https://sqlc.dev/)** (for type-safe SQL), and **[Mockery](https://github.com/vektra/mockery)** (for mock generation in tests).
+
+## Clean Architecture
+This project follows Clean Architecture principles:
+- Domain defines the core business logic.
+- Usecase contains application logic.
+- Repository defines interfaces for persistence.
+- Infrastructure provides concrete implementations (PostgreSQL, MSSQL, etc.).
+- Interface exposes the API through Goa handlers and cron jobs.  
+
+## Directory Structure
+```
+goa-todo/
+├── cmd/                                # Entry points
+│   ├── api/
+│   │   └── main.go                     # Start the Goa API server
+│   └── worker/
+│       └── main.go                     # Start a background worker (cron/tasks)
+│
+├── design/
+│   └── design.go                       # Goa DSL specification
+│
+├── gen/                                # Goa generated code
+│   ├── http/                           # Generated HTTP encoders/decoders
+│   └── todos/                          # Generated endpoints for the Todo service
+│
+├── internal/
+│   ├── domain/
+│   │   └── todo.go                     # Todo domain entity
+│   │
+│   ├── infrastructure/
+│   │   └── db/                         # Data access layer
+│   │       ├── mssql/                  # MSSQL implementation
+│   │       └── postgres/               # PostgreSQL implementation
+│   │           ├── gen/                # SQLC-generated Go code
+│   │           │   ├── db.go
+│   │           │   ├── models.go
+│   │           │   └── todo-query.sql.go
+│   │           ├── migrations/         # SQL migration scripts
+│   │           │   ├── 000001_create_todos.up.sql
+│   │           │   └── 000001_create_todos.down.sql
+│   │           ├── queries/            # SQLC source queries
+│   │           │   └── todo-query.sql
+│   │           └── todo_repository.go  # Concrete repository implementation
+│   │
+│   ├── interface/                      # System entry/exit points (handlers)
+│   │   ├── cron/
+│   │   │   └── todo_cron_handler.go    # Cron handler
+│   │   ├── http/
+│   │   │   └── todo_handler.go         # HTTP API handler
+│   │   └── mocks/
+│   │       └── mock_TodoRepository.go  # Mockery-generated mocks
+│   │
+│   ├── repository/
+│   │   └── todo_repository.go          # Repository interface
+│   │
+│   └── usecase/
+│       └── todo_usecase.go             # Application business logic
+│
+├── .mockery.yml                        # Mockery config
+├── sqlc.yaml                           # SQLC config
+└── go.mod                              # Go dependencies
+
+```
+## ⚙️ Steps to Follow
+
+### 1. Install Dependencies
+
+Install **goa**, **sqlc**, and **mockery** using `go install`:
+
 ```bash
+go install goa.design/goa/v3/cmd/goa@latest
+go install github.com/kyleconroy/sqlc/cmd/sqlc@latest
 go install github.com/vektra/mockery/v3@v3.5.5
 ```
-1. Init the Project
-```
-go mod init example.com/goa-todo 
-```
-2. Create Makefile(optional)
+
+### 2. Initialize the Project
+This command initializes your Go module.
 ```bash
-cat > Makefile <<'MK'
-gen:
-	goa gen example.com/goa-todo/design
-
-test:
-	go test ./...
-
-run:
-	go run ./cmd/todo
-
-MK
+go mod init example.com/goa-todo
 ```
-3. Directory tree
-   .
-   ├─ cmd/
-   │  └─ todo/           # Entry point (assembles goa-generated code)
-   ├─ design/            # goa DSL (API/Transport definitions)
-   ├─ gen/               # goa generated files (auto-generated, do not edit)
-   ├─ internal/
-   │  ├─ domain/         # Domain Rules
-   │  ├─ usecase/        # Use cases (Input/Output ports)
-   │  ├─ repository/     # Repository interfaces (ports)
-   │  ├─ infrastructure/ # Implementations (adapters: DB, memory, etc.)
-   │  └─ interface/      # Handlers (bridge to goa service implementation)
-   └─ go.mod
 
-4. Write a test for the domain(domain)
-5. Red
-6. Implement the domain(domain)
-7. Green
-8. Implement the repository interface(repository)
-9. Write a test for the usecase(usecase)
-10. Red
-11. Implement the usecase(usecase)
-12. Green
-13. Write a test for the repository(infrastructure)
-14. Red
-15. Implement the repository(infrastructure)
-16. Green
-17. Write goa design file
-18. Generate goa code
+### 3. Define the Goa Design
+In the design/ directory, create design.go to define your API using Goa DSL
+
+### 4. Generate Goa Code
+Goa generates your service code under the gen/ directory, including transport and interface layers.
 ```bash
-goa gen example.com/goa-api/design
+goa gen example.com/goa-todo/design
 ```
-19. The generated code is located under gen/, where goa creates a handler interface in gen/<service>/server/ —
-    Implement the handler(interface)
-20. Implement main.go(cmd/todo)
-21. Write http test
-22. Green
-23. Curl test
+### 5. Implement the Handlers
+Implement your service handlers by filling in the generated interfaces under gen/<service>/server/.
+
+### 6. Implement the Main Application
+In cmd/todo/main.go, wire everything together (server setup, routes, DB connection, etc.)
+
+### 7. Configure SQLC
+Create a sqlc.yaml file in your root directory.
+Then generate Go code for SQL queries.
+```bash
+sqlc generate
 ```
-# create
-curl -s -X POST http://localhost:8282/todos \
- -H "Content-Type: application/json" \
- -d '{"title":"buy milk"}'
-
-# list
-curl -s http://localhost:8282/todos
-
-# rename
-curl -s -X PATCH http://localhost:8282/todos/<ID> \
- -H "Content-Type: application/json" \
- -d '{"title":"buy coffee"}' -i
-
-# complete
-curl -s -X POST http://localhost:8282/todos/<ID>/complete -i
-
-# get
-curl -s http://localhost:8282/todos/<ID>
-
-# delete
-curl -s -X DELETE http://localhost:8282/todos/<ID> -i
+### 8. Generate Mocks with Mockery
+Create a .mockery.yml configuration file and run this command.
+This generates mock implementations for your interfaces under internal/interface/mocks/.
+```bash
+mockery
 ```
 
